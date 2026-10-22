@@ -1,0 +1,21 @@
+.card {--ink:#1e293b;--bg:#fbfcfe;--code:#eef2f7;--border:#cbd5e1;--accent:#1d4ed8;} .card.nightMode,.card.night_mode {--ink:#e2e8f0;--bg:#18202d;--code:#222e40;--border:#475569;--accent:#93c5fd;}
+.card {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:18px; line-height:1.45; text-align:left; margin:0; padding:16px; color:var(--ink); background:var(--bg);}
+* {box-sizing:border-box;} .sheet {max-width:680px;margin:0 auto;overflow-wrap:anywhere;}
+.label {font-size:11px;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px;}
+.question {font-weight:600;} p {margin:0 0 12px;} p:last-child {margin-bottom:0;}
+pre {font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:2;max-width:100%;margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--code);color:var(--ink);text-align:left;font-weight:400;}
+pre code {font:inherit;white-space:inherit;} .answer {border-top:2px solid var(--accent);padding-top:12px;}
+@media (max-width:480px) {.card {padding:12px;font-size:17px;line-height:1.4;} pre {font-size:13px;line-height:1.35;padding:10px;margin:10px 0;} .label {margin-bottom:8px;}}
+
+.card {--kw:#8235a8;--str:#116329;--num:#0550ae;--comment:#526273;--op:#953800;--builtin:#825000;}
+.card.nightMode,.card.night_mode {--kw:#d2a8ff;--str:#a5d6ff;--num:#79c0ff;--comment:#a0adba;--op:#ffab70;--builtin:#f2cc60;}
+pre .syn-kw {color:var(--kw);}pre .syn-str {color:var(--str);}pre .syn-num {color:var(--num);}pre .syn-comment {color:var(--comment);}pre .syn-op {color:var(--op);}pre .syn-builtin {color:var(--builtin);}
+ul,ol {padding-left:1.35em;margin:10px 0;} li {margin:6px 0;} div {max-width:100%;}
+table {width:100%;border-collapse:collapse;font-size:.9em;table-layout:fixed;margin:12px 0;}
+th,td {border:1px solid var(--border);padding:8px;text-align:left;overflow-wrap:anywhere;}
+:not(pre)>code {font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere;}
+a {color:var(--accent);} img {max-width:100%;height:auto;}
+
+/* Cloze and quoted explanations. */
+.cloze {font-weight:700;color:var(--accent);}
+.sheet blockquote {margin:12px 0;padding-left:12px;border-left:3px solid var(--border);}

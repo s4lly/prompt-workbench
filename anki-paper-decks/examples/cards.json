@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Optional chaining",
+    "topic": "JavaScript",
+    "front": [
+      {"type": "text", "text": "How can you read this nested value when the language may be missing?"},
+      {"type": "code", "language": "javascript", "text": "const labels = {\n  en: { greeting: 'Hello' }\n};\nconsole.log(labels.fr.greeting);"}
+    ],
+    "back": [
+      {"type": "text", "text": "Use optional chaining on the value that may be undefined."},
+      {"type": "code", "language": "javascript", "text": "console.log(labels.fr?.greeting);\n// undefined"}
+    ]
+  },
+  {
+    "title": "TypeScript discriminated union",
+    "topic": "TypeScript",
+    "front": [
+      {"type": "text", "text": "How can this function safely read the value of a successful result?"},
+      {"type": "code", "language": "typescript", "text": "type Result<T> =\n  | { ok: true; value: T }\n  | { ok: false; error: string };\n\nfunction describe(result: Result<string>) {\n  // Narrow result before reading value.\n}"}
+    ],
+    "back": [
+      {"type": "code", "language": "typescript", "text": "function describe(result: Result<string>) {\n  if (result.ok) {\n    return result.value;\n  }\n  return result.error;\n}"},
+      {"type": "text", "text": "Checking the literal ok property narrows the union."}
+    ]
+  },
+  {
+    "title": "Long-line wrapping and plain output",
+    "topic": "TypeScript",
+    "front": [
+      {"type": "text", "text": "This layout sample checks long comments, a generic type, and an unbroken string."},
+      {"type": "code", "language": "typescript", "text": "// This deliberately long comment should wrap at the width of a small phone without requiring horizontal scrolling.\nconst endpoint: Record<string, string> = {\n  url: 'https://example.com/averylongunbrokentokenusedtotestemergencywrappingonasmallphone'\n};"}
+    ],
+    "back": [
+      {"type": "text", "text": "Compiler output remains plain monospace text."},
+      {"type": "code", "language": "text", "text": "Type 'string' is not assignable to type 'number'."}
+    ]
+  }
+]

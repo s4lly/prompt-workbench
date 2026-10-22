@@ -1,0 +1,2 @@
+Pygments==2.21.0
+zstandard==0.25.0
