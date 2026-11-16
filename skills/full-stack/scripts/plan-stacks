@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Plan a full-stack run: turn GitHub tickets and their blocking links into stacks.
+
+Usage:
+  plan-stacks [--repo owner/name] [--ready-label LABEL] <ticket> [<ticket> ...]
+  plan-stacks --from-json tickets.json [--ready-label LABEL] <ticket> ...
+
+Tickets are issue numbers (`75` or `#75`). Prints the plan as JSON on stdout.
+
+Blocking links come from GitHub's native issue dependencies. When that API is
+unavailable for an issue, a `Blocked by: #a, #b` line in the issue body is used.
+
+--from-json reads tickets from a file instead of GitHub, for tests:
+  {"repo": "o/r", "trunk": "main",
+   "issues": {"75": {"title": "...", "state": "open", "labels": ["ready-for-agent"],
+                     "blocked_by": [{"number": 74, "state": "closed"}]}}}
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+
+BLOCKED_BY_LINE = re.compile(r"^\s*\**blocked by\**:?\**\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+TICKET_REF = re.compile(r"#(\d+)")
+
+
+def gh_json(*args: str):
+    out = subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+    return json.loads(out) if out.strip() else None
+
+
+def fetch_issue(repo: str, number: int) -> dict:
+    issue = gh_json("api", f"repos/{repo}/issues/{number}")
+    blocked_by = []
+    try:
+        blockers = gh_json("api", f"repos/{repo}/issues/{number}/dependencies/blocked_by?per_page=100") or []
+        for b in blockers:
+            same_repo = b.get("repository_url", "").endswith(f"/repos/{repo}")
+            blocked_by.append({"number": b["number"], "state": b["state"], "external": not same_repo})
+    except subprocess.CalledProcessError:
+        match = BLOCKED_BY_LINE.search(issue.get("body") or "")
+        for ref in TICKET_REF.findall(match.group(1) if match else ""):
+            state = gh_json("api", f"repos/{repo}/issues/{ref}")["state"]
+            blocked_by.append({"number": int(ref), "state": state, "external": False})
+    return {
+        "title": issue["title"],
+        "state": issue["state"],
+        "labels": [l["name"] for l in issue.get("labels", [])],
+        "is_pr": "pull_request" in issue,
+        "blocked_by": blocked_by,
+    }
+
+
+def slug(title: str, limit: int = 40) -> str:
+    words = re.sub(r"[^a-z0-9]+", " ", title.lower()).split()
+    out = ""
+    for w in words:
+        nxt = f"{out}-{w}" if out else w
+        if len(nxt) > limit:
+            break
+        out = nxt
+    return out or "ticket"
+
+
+def plan(issues: dict[int, dict], requested: list[int], ready_label: str | None, trunk: str) -> dict:
+    """Pure planning step. `issues` maps number -> fetched issue dict."""
+    in_run = set(requested)
+    skipped: dict[int, str] = {}
+
+    for n in requested:
+        issue = issues[n]
+        if issue.get("is_pr"):
+            skipped[n] = "is a pull request, not a ticket"
+        elif issue["state"] != "open":
+            skipped[n] = "already closed"
+        elif ready_label and ready_label not in issue["labels"]:
+            skipped[n] = f"not labelled {ready_label}"
+        else:
+            outside = [b["number"] for b in issue["blocked_by"]
+                       if b["state"] == "open" and (b.get("external") or b["number"] not in in_run)]
+            if outside:
+                refs = ", ".join(f"#{b}" for b in sorted(outside))
+                skipped[n] = f"blocked by open {refs} outside this run"
+
+    def open_blockers(n: int) -> list[int]:
+        return sorted(b["number"] for b in issues[n]["blocked_by"]
+                      if b["state"] == "open" and not b.get("external") and b["number"] in in_run)
+
+    # Propagate skips to dependents until nothing changes.
+    changed = True
+    while changed:
+        changed = False
+        for n in requested:
+            if n in skipped:
+                continue
+            bad = [b for b in open_blockers(n) if b in skipped]
+            if bad:
+                skipped[n] = "blocked by skipped " + ", ".join(f"#{b}" for b in bad)
+                changed = True
+
+    live = [n for n in requested if n not in skipped]
+
+    # Topological order (Kahn), ties broken by issue number. Leftovers are cycles.
+    indegree = {n: len(open_blockers(n)) for n in live}
+    dependents: dict[int, list[int]] = {n: [] for n in live}
+    for n in live:
+        for b in open_blockers(n):
+            dependents[b].append(n)
+    ready = sorted(n for n in live if indegree[n] == 0)
+    order: list[int] = []
+    while ready:
+        n = ready.pop(0)
+        order.append(n)
+        for d in dependents[n]:
+            indegree[d] -= 1
+            if indegree[d] == 0:
+                ready.append(d)
+                ready.sort()
+    for n in live:
+        if n not in order:
+            skipped[n] = "in or blocked by a dependency cycle"
+
+    # Connected components over blocking links decide the stacks.
+    parent = {n: n for n in order}
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for n in order:
+        for b in open_blockers(n):
+            if b in parent:
+                parent[find(n)] = find(b)
+
+    groups: dict[int, list[int]] = {}
+    for n in order:
+        groups.setdefault(find(n), []).append(n)
+
+    stacks = []
+    for i, members in enumerate(sorted(groups.values(), key=lambda m: min(m)), start=1):
+        layers = []
+        base = trunk
+        for n in members:  # already in topological order
+            branch = f"issue-{n}-{slug(issues[n]['title'])}"
+            layers.append({
+                "number": n,
+                "title": issues[n]["title"],
+                "branch": branch,
+                "base": base,
+                "blocked_by": open_blockers(n),
+            })
+            base = branch
+        stacks.append({"id": f"s{i}", "kind": "stack" if len(layers) > 1 else "pr", "layers": layers})
+
+    return {
+        "trunk": trunk,
+        "stacks": stacks,
+        "skipped": [{"number": n, "title": issues[n]["title"], "reason": skipped[n]}
+                    for n in requested if n in skipped],
+    }
+
+
+def main(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("tickets", nargs="+")
+    p.add_argument("--repo")
+    p.add_argument("--ready-label", default="ready-for-agent",
+                   help="Label a ticket needs to run. Pass '' to accept every open ticket.")
+    p.add_argument("--from-json")
+    args = p.parse_args(argv)
+
+    requested: list[int] = []
+    for t in args.tickets:
+        n = int(t.lstrip("#"))
+        if n not in requested:
+            requested.append(n)
+
+    if args.from_json:
+        with open(args.from_json) as f:
+            data = json.load(f)
+        repo, trunk = data["repo"], data["trunk"]
+        issues = {int(k): v for k, v in data["issues"].items()}
+    else:
+        repo = args.repo or gh_json("repo", "view", "--json", "nameWithOwner")["nameWithOwner"]
+        trunk = gh_json("repo", "view", repo, "--json", "defaultBranchRef")["defaultBranchRef"]["name"]
+        issues = {n: fetch_issue(repo, n) for n in requested}
+
+    result = plan(issues, requested, args.ready_label or None, trunk)
+    print(json.dumps({"repo": repo, **result}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

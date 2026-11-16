@@ -1,0 +1,4 @@
+interface:
+  display_name: "Full Stack"
+  short_description: "Build tickets in dependency order as ready stacked PRs"
+  default_prompt: "Use $full-stack to build these tickets as a stack of ready PRs. I am not watching:"
