@@ -2,20 +2,24 @@
 """Tests for the kit. No network and no browser; works on temporary copies of the example."""
 import copy
 import gzip
+import io
 import json
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
-from PIL import ImageColor, ImageFont
+from PIL import Image, ImageColor, ImageFont
 
 import check_trip
 import draw_maps
 import fetch_photos
+import route_shots
 import vector_tiles
-from trip import TripError, elapsed, load_media, load_trip, minutes, needed_maps, project, save_media, unproject
+from trip import TripError, elapsed, load_media, load_trip, minutes, needed_maps, needed_routes, project, save_media, shown_minutes, unproject
 
 KIT = Path(__file__).resolve().parent.parent
 EXAMPLE = KIT/'examples'/'kyoto'
@@ -59,11 +63,11 @@ class CheckerTests(Planner):
 
     def test_leg_minutes_must_fill_the_slot(self):
         self.item(1, 'To Nijo Castle')['legs'][0]['min'] = 5
-        self.expect_error('legs add up to 26 min but the slot is 30 min')
+        self.expect_error('legs add up to 24 min but the slot is 30 min')
 
     def test_skip_route_is_checked_too(self):
         self.item(1, 'Walk to Yasaka Shrine')['skip']['legs'][0]['min'] = 1
-        self.expect_error('skip route: legs add up to 14 min but the slot is 30 min')
+        self.expect_error('skip route: legs add up to 25 min but the slot is 35 min')
 
     def test_legs_must_join(self):
         self.item(1, 'To Nijo Castle')['legs'][1]['from'] = 'gojo'
@@ -71,7 +75,7 @@ class CheckerTests(Planner):
 
     def test_walk_that_is_too_fast(self):
         legs = self.item(1, 'To Pontocho')['legs']
-        legs[1]['min'], legs[2]['min'] = 20, 3
+        legs[2]['min'], legs[3]['min'] = 13, 3
         self.expect_warning('3 min is fast for a walk')
 
     def test_closed_weekday(self):
@@ -225,11 +229,8 @@ class MapTests(unittest.TestCase):
             self.assertTrue(south < lat < north and west < lon < east)
 
     def test_example_has_every_map_it_needs(self):
-        self.assertEqual(set(needed_maps(load_trip(EXAMPLE))), set(load_media(EXAMPLE)['maps']))
-
-    def test_there_and_back_share_a_map(self):
-        keys = [k for k in needed_maps(load_trip(EXAMPLE)) if 'guesthouse' in k and 'pontocho' in k]
-        self.assertEqual(keys, ['leg:guesthouse>pontocho'])
+        trip = load_trip(EXAMPLE)
+        self.assertEqual(set(needed_maps(trip)) | set(needed_routes(trip)), set(load_media(EXAMPLE)['maps']))
 
     def test_tile_limit(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -261,6 +262,86 @@ class MapTests(unittest.TestCase):
         self.assertEqual(draw_maps.dashes([(0, 0), (10, 0)], 4), [[(0, 0), (4, 0)], [(8, 0), (10, 0)]])
         self.assertEqual(draw_maps.straight([(10, 0), (0, 0)], 8), (5, 0, 0))
         self.assertIsNone(draw_maps.straight([(0, 0), (5, 0), (5, 5)], 8))
+
+
+class RouteTests(Planner):
+    def run_shots(self, *args):
+        (self.folder/'data.js').write_text('window.TRIP = ' + json.dumps(self.trip) + ';', encoding='utf-8')
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch('sys.argv', ['route_shots.py', str(self.folder), *map(str, args)]):
+            route_shots.main()
+        return out.getvalue()
+
+    def link(self, key, service, weeks=0):
+        return route_shots.link(self.trip, needed_routes(self.trip)[key], service, weeks)
+
+    def test_there_and_back_are_two_pictures(self):
+        keys = [k for k in needed_routes(self.trip) if 'guesthouse' in k and 'pontocho' in k]
+        self.assertEqual(sorted(keys), ['route:guesthouse>pontocho', 'route:pontocho>guesthouse'])
+
+    def test_example_pictures_are_open_data(self):
+        for key, item in load_media(EXAMPLE)['maps'].items():
+            self.assertIn('OpenStreetMap contributors', item['credit'], key)
+            self.assertIn(item.get('service', 'overview'), ('overview', 'Transitous', 'OpenStreetMap'), key)
+
+    def test_links_open_at_the_planned_hour(self):
+        google = self.link('route:guesthouse>fushimi', 'google')
+        self.assertIn('/Fushimi%20Inari%20Taisha/', google)
+        self.assertIn('!5e2!6e0!7e2!8j1807254600!3e3', google)  # 07:10 on 9 Apr 2027, counted as if it were UTC
+        self.assertIn('!8j1799997000!', self.link('route:guesthouse>fushimi', 'google', 12))
+        self.assertIn('time=2027-04-08T22%3A10%3A00Z', self.link('route:guesthouse>fushimi', 'transitous'))
+        self.assertIn('directModes=WALK', self.link('route:kiyomizu>gion', 'transitous'))
+        self.assertIn('engine=fossgis_osrm_car', self.link('route:guesthouse>kiyomizu', 'osm'))
+        self.assertIsNone(self.link('route:guesthouse>fushimi', 'osm'))
+
+    def test_new_journey_needs_a_picture(self):
+        self.assertIn('0 without a picture', self.run_shots('list'))
+        self.item(1, 'To Pontocho')['map'] = 'route:to-dinner'
+        self.expect_warning('1 of 22 journeys have no picture (route:to-dinner)')
+        self.assertIn('route:to-dinner\n', self.run_shots('list'))
+
+    def test_add_a_picture(self):
+        self.item(1, 'To Pontocho')['map'] = 'route:to-dinner'
+        shot = self.folder/'shot.png'
+        Image.new('RGB', (2600, 1200), 'white').save(shot)
+        self.run_shots('add', 'route:to-dinner', shot, '--crop', '1000,0,1600,1200', '--duration', '1 h 2 min')
+        record = load_media(self.folder)['maps']['route:to-dinner']
+        self.assertEqual((record['w'], record['h'], record['src']), (1200, 900, 'shots/route-to-dinner.jpg'))
+        with Image.open(self.folder/record['src']) as image:
+            self.assertEqual(image.size, (1200, 900))
+        self.expect_warning('the map says 62 min but the slot is 30 min')
+        for crop in ('1000,0,1601,1200', '0,0,10', '0,0,0,10'):
+            with self.assertRaisesRegex(TripError, '--crop'):
+                self.run_shots('add', 'route:to-dinner', shot, '--crop', crop)
+        with self.assertRaisesRegex(TripError, 'not a journey'):
+            self.run_shots('add', 'route:nowhere', shot)
+
+    def test_tidy_removes_only_unused_pictures(self):
+        before = load_media(self.folder)['maps']
+        self.item(1, 'To Pontocho')['map'] = 'route:to-dinner'
+        self.expect_warning('route:guesthouse>pontocho: is not used by any journey')
+        self.run_shots('tidy')
+        self.assertEqual(set(before) - set(load_media(self.folder)['maps']), {'route:guesthouse>pontocho'})
+        self.assertFalse((self.folder/before['route:guesthouse>pontocho']['src']).exists())
+
+    def test_drawing_overview_maps_keeps_route_pictures(self):
+        media = load_media(self.folder)
+        media['maps']['day:2020-01-01'] = media['maps'].pop('stay')
+        save_media(self.folder, media)
+        drawing = SimpleNamespace(draw=lambda: Image.new('RGB', (1080, 720)))
+        with redirect_stdout(io.StringIO()), mock.patch('sys.argv', ['draw_maps.py', str(self.folder)]), \
+                mock.patch.object(draw_maps, 'Tiles', lambda *_: SimpleNamespace(fetched=0, bytes=0)), \
+                mock.patch.object(draw_maps, 'Map', lambda *_: drawing):
+            draw_maps.main()
+        self.assertEqual(set(load_media(self.folder)['maps']), set(load_media(EXAMPLE)['maps']))
+
+    def test_own_picture_key(self):
+        self.item(1, 'To Pontocho')['map'] = 'to-dinner'
+        self.expect_error("must start with 'route:'")
+
+    def test_reads_times(self):
+        for text, expected in (('1 h 18 min', 78), ('9–22 min', 22), ('2 h', 120), ('', 0), (None, 0)):
+            self.assertEqual(shown_minutes(text), expected)
 
 
 def sample_tile():

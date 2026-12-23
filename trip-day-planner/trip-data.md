@@ -4,7 +4,7 @@
 
 The file is `window.TRIP = { … };`. The object is strict JSON: double quotes, no comments, no trailing commas. `scripts/check_trip.py` reports unknown field names, so a typo cannot disappear quietly.
 
-`media.js` is written by `draw_maps.py` and `fetch_photos.py`. Leave it to them.
+`media.js` is written by `draw_maps.py`, `route_shots.py` and `fetch_photos.py`. Leave it to them.
 
 ## Settings: `planner`
 
@@ -74,7 +74,7 @@ Every item needs `kind`, `start`, `end` and `title`. Times are `HH:MM`. Past mid
 | --- | --- |
 | `visit`, `food` | Stops |
 | `travel` | Getting between places. Needs `legs`. |
-| `train`, `flight` | A long journey, usually booked. End it on arrival. Add `legs` for a map and directions. |
+| `train`, `flight` | A long journey, usually booked. End it on arrival. Add `legs` for a route picture and directions. |
 | `airport` | Time at the airport. `steps` splits it: `[["Immigration", 45], ["Bags", 25]]` |
 | `stay` | Check in, check out, rest |
 | `free` | Unplanned time, packing |
@@ -90,7 +90,7 @@ Every item needs `kind`, `start`, `end` and `title`. Times are `HH:MM`. Past mid
 | `cost`, `facts`, `alternatives` | `alternatives` is `[["Taxi", "15 min, about ¥1,500"]]` |
 | `link` | `{"url", "label"}`, for a timetable or booking page |
 | `options` | On `sleep`: other bed and wake times, `{"label", "start", "end", "note"}` |
-| `map` | Key of a screenshot in `maps`. See [map-screenshots.md](map-screenshots.md). |
+| `map` | On a journey, and rarely needed. A picture key of its own, such as `route:hotel>castle-by-taxi`, for when two journeys share a start and an end but go different ways. |
 
 ### Legs
 
@@ -104,6 +104,7 @@ Every item needs `kind`, `start`, `end` and `title`. Times are `HH:MM`. Past mid
 - `mode` is `walk`, `taxi`, `car`, `bus`, `metro`, `train`, `tram`, `ferry`, `cable` or `bike`.
 - Each leg starts where the last one ended. Minutes must add up to the item's length, so put waiting and changing into a leg.
 - Use the same `from` and `to` for walking inside a large place.
+- Every journey between two places needs a picture of its route. [map-screenshots.md](map-screenshots.md) says how to take them.
 
 ### Optional stops
 
@@ -120,7 +121,7 @@ kyoto/
   index.html    the kit's page, with its title and description lines changed
   data.js       this file
   media.js      written by the scripts
-  img/ maps/    written by the scripts
-  shots/        optional screenshots
+  img/ maps/    photos and overview maps, written by the scripts
+  shots/        route pictures, filed by route_shots.py
   planner.md    addresses and versions; stays on your computer
 ```

@@ -2,10 +2,10 @@ window.MEDIA = {
  "maps": {
   "day:2027-04-08": {
    "bounds": [
-    34.984847,
-    135.752956,
-    34.991918,
-    135.765902
+    34.984713,
+    135.754334,
+    34.991042,
+    135.765921
    ],
    "credit": "© OpenMapTiles © OpenStreetMap contributors",
    "h": 720,
@@ -15,10 +15,10 @@ window.MEDIA = {
   },
   "day:2027-04-09": {
    "bounds": [
-    34.961235,
-    135.709098,
-    35.020203,
-    135.817065
+    34.961281,
+    135.71119,
+    35.019842,
+    135.818412
    ],
    "credit": "© OpenMapTiles © OpenStreetMap contributors",
    "h": 720,
@@ -41,10 +41,10 @@ window.MEDIA = {
   },
   "day:2027-04-11": {
    "bounds": [
-    34.984847,
-    135.753387,
-    34.991918,
-    135.766333
+    34.984713,
+    135.754763,
+    34.991042,
+    135.76635
    ],
    "credit": "© OpenMapTiles © OpenStreetMap contributors",
    "h": 720,
@@ -52,252 +52,225 @@ window.MEDIA = {
    "style": 1,
    "w": 1080
   },
-  "leg:bamboo>guesthouse": {
-   "bounds": [
-    34.963047,
-    135.644647,
-    35.041359,
-    135.788052
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-bamboo-to-guesthouse.jpg",
-   "style": 1,
-   "w": 660
+  "route:bamboo>tenryuji": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "430 m",
+   "duration": "7 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-bamboo-to-tenryuji.jpg",
+   "w": 1200
   },
-  "leg:bamboo>tenryuji": {
-   "bounds": [
-    35.01455,
-    135.669243,
-    35.018416,
-    135.676324
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-bamboo-to-tenryuji.jpg",
-   "style": 1,
-   "w": 660
+  "route:fushimi>nishiki": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "29 min",
+   "h": 900,
+   "lines": "Keihan Main Line",
+   "service": "Transitous",
+   "src": "shots/route-fushimi-to-nishiki.jpg",
+   "w": 1200
   },
-  "leg:fushimi>guesthouse": {
-   "bounds": [
-    34.959397,
-    135.729821,
-    34.998564,
-    135.801524
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-fushimi-to-guesthouse.jpg",
-   "style": 1,
-   "w": 660
+  "route:gion>guesthouse": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "34 min",
+   "h": 900,
+   "lines": "Tozai Line + Karasuma Line",
+   "service": "Transitous",
+   "src": "shots/route-gion-to-guesthouse.jpg",
+   "w": 1200
   },
-  "leg:fushimi>nishiki": {
-   "bounds": [
-    34.955869,
-    135.713972,
-    35.016478,
-    135.824937
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-fushimi-to-nishiki.jpg",
-   "style": 1,
-   "w": 660
+  "route:guesthouse>bamboo": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "48 min",
+   "h": 900,
+   "lines": "JR Sagano Line",
+   "service": "Transitous",
+   "src": "shots/route-guesthouse-to-bamboo.jpg",
+   "w": 1200
   },
-  "leg:gion>guesthouse": {
-   "bounds": [
-    34.980114,
-    135.740386,
-    35.00898,
-    135.79324
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-gion-to-guesthouse.jpg",
-   "style": 1,
-   "w": 660
+  "route:guesthouse>fushimi": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "28 min",
+   "h": 900,
+   "lines": "JR Nara Line",
+   "service": "Transitous",
+   "src": "shots/route-guesthouse-to-fushimi.jpg",
+   "w": 1200
   },
-  "leg:gion>kiyomizu": {
-   "bounds": [
-    34.992427,
-    135.767518,
-    35.006081,
-    135.79252
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-gion-to-kiyomizu.jpg",
-   "style": 1,
-   "w": 660
+  "route:guesthouse>kiyomizu": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "2.2 km",
+   "duration": "5 min",
+   "h": 688,
+   "service": "OpenStreetMap",
+   "src": "shots/route-guesthouse-to-kiyomizu.jpg",
+   "w": 1200
   },
-  "leg:guesthouse>kiyomizu": {
-   "bounds": [
-    34.982597,
-    135.753844,
-    35.003582,
-    135.792268
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-guesthouse-to-kiyomizu.jpg",
-   "style": 1,
-   "w": 660
+  "route:guesthouse>kyoto-stn": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "945 m",
+   "duration": "14 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-guesthouse-to-kyoto-stn.jpg",
+   "w": 1200
   },
-  "leg:guesthouse>kyoto-stn": {
-   "bounds": [
-    34.983836,
-    135.751547,
-    34.992908,
-    135.768157
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-guesthouse-to-kyoto-stn.jpg",
-   "style": 1,
-   "w": 660
+  "route:guesthouse>pontocho": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "30 min",
+   "h": 900,
+   "lines": "Karasuma Line + Tozai Line",
+   "service": "Transitous",
+   "src": "shots/route-guesthouse-to-pontocho.jpg",
+   "w": 1200
   },
-  "leg:guesthouse>nijo": {
-   "bounds": [
-    34.984299,
-    135.720587,
-    35.021086,
-    135.787954
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-guesthouse-to-nijo.jpg",
-   "style": 1,
-   "w": 660
+  "route:guesthouse>ramen": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "880 m",
+   "duration": "13 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-guesthouse-to-ramen.jpg",
+   "w": 1200
   },
-  "leg:guesthouse>pontocho": {
-   "bounds": [
-    34.986131,
-    135.740748,
-    35.013062,
-    135.790063
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-guesthouse-to-pontocho.jpg",
-   "style": 1,
-   "w": 660
+  "route:kix>kyoto-stn": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "1 h 23 min",
+   "h": 900,
+   "lines": "Haruka",
+   "service": "Transitous",
+   "src": "shots/route-kix-to-kyoto-stn.jpg",
+   "w": 1200
   },
-  "leg:guesthouse>railway": {
-   "bounds": [
-    34.981035,
-    135.736847,
-    34.997387,
-    135.766786
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-guesthouse-to-railway.jpg",
-   "style": 1,
-   "w": 660
+  "route:kiyomizu>gion": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "1.8 km",
+   "duration": "26 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-kiyomizu-to-gion.jpg",
+   "w": 1200
   },
-  "leg:guesthouse>ramen": {
-   "bounds": [
-    34.984381,
-    135.751737,
-    34.992787,
-    135.767128
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-guesthouse-to-ramen.jpg",
-   "style": 1,
-   "w": 660
+  "route:kyoto-stn>guesthouse": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "945 m",
+   "duration": "14 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-kyoto-stn-to-guesthouse.jpg",
+   "w": 1200
   },
-  "leg:guesthouse>yasaka": {
-   "bounds": [
-    34.987387,
-    135.750881,
-    35.007378,
-    135.787486
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-guesthouse-to-yasaka.jpg",
-   "style": 1,
-   "w": 660
+  "route:kyoto-stn>osaka-stn": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "31 min",
+   "h": 900,
+   "lines": "JR Kyoto Line Special Rapid",
+   "service": "Transitous",
+   "src": "shots/route-kyoto-stn-to-osaka-stn.jpg",
+   "w": 1200
   },
-  "leg:kix>kyoto-stn": {
-   "bounds": [
-    34.262872,
-    134.684292,
-    35.152034,
-    136.306744
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-kix-to-kyoto-stn.jpg",
-   "style": 1,
-   "w": 660
+  "route:nijo>guesthouse": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "29 min",
+   "h": 900,
+   "lines": "Tozai Line + Karasuma Line",
+   "service": "Transitous",
+   "src": "shots/route-nijo-to-guesthouse.jpg",
+   "w": 1200
   },
-  "leg:kyoto-stn>osaka-stn": {
-   "bounds": [
-    34.617338,
-    135.213704,
-    35.070516,
-    136.041975
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-kyoto-stn-to-osaka-stn.jpg",
-   "style": 1,
-   "w": 660
+  "route:nishiki>nijo": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "24 min",
+   "h": 900,
+   "lines": "Karasuma Line + Tozai Line",
+   "service": "Transitous",
+   "src": "shots/route-nishiki-to-nijo.jpg",
+   "w": 1200
   },
-  "leg:nijo>nishiki": {
-   "bounds": [
-    34.99896,
-    135.739645,
-    35.017739,
-    135.774036
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-nijo-to-nishiki.jpg",
-   "style": 1,
-   "w": 660
+  "route:pontocho>guesthouse": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "32 min",
+   "h": 900,
+   "lines": "Tozai Line + Karasuma Line",
+   "service": "Transitous",
+   "src": "shots/route-pontocho-to-guesthouse.jpg",
+   "w": 1200
   },
-  "leg:pontocho>yasaka": {
-   "bounds": [
-    35.002282,
-    135.768441,
-    35.0093,
-    135.781294
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-pontocho-to-yasaka.jpg",
-   "style": 1,
-   "w": 660
+  "route:pontocho>yasaka": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "910 m",
+   "duration": "13 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-pontocho-to-yasaka.jpg",
+   "w": 1200
   },
-  "leg:railway>togetsukyo": {
-   "bounds": [
-    34.974258,
-    135.657957,
-    35.031585,
-    135.762937
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-railway-to-togetsukyo.jpg",
-   "style": 1,
-   "w": 660
+  "route:railway>guesthouse": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "2.2 km",
+   "duration": "32 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-railway-to-guesthouse.jpg",
+   "w": 1200
   },
-  "leg:tenryuji>togetsukyo": {
-   "bounds": [
-    35.011962,
-    135.671222,
-    35.01689,
-    135.680247
-   ],
-   "credit": "© OpenMapTiles © OpenStreetMap contributors",
-   "h": 440,
-   "src": "maps/leg-tenryuji-to-togetsukyo.jpg",
-   "style": 1,
-   "w": 660
+  "route:ramen>guesthouse": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "880 m",
+   "duration": "13 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-ramen-to-guesthouse.jpg",
+   "w": 1200
+  },
+  "route:tenryuji>togetsukyo": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "distance": "650 m",
+   "duration": "10 min",
+   "h": 900,
+   "service": "Transitous",
+   "src": "shots/route-tenryuji-to-togetsukyo.jpg",
+   "w": 1200
+  },
+  "route:togetsukyo>railway": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "36 min",
+   "h": 900,
+   "lines": "JR Sagano Line",
+   "service": "Transitous",
+   "src": "shots/route-togetsukyo-to-railway.jpg",
+   "w": 1200
+  },
+  "route:yasaka>guesthouse": {
+   "checked": "2026-12-22",
+   "credit": "© OpenStreetMap contributors",
+   "duration": "35 min",
+   "h": 900,
+   "lines": "Tozai Line + Karasuma Line",
+   "service": "Transitous",
+   "src": "shots/route-yasaka-to-guesthouse.jpg",
+   "w": 1200
   },
   "stay": {
    "bounds": [

@@ -14,12 +14,13 @@ The example is an invented trip to Kyoto. To try it, download this directory and
 ## What the planner shows
 
 - Each day as a 24-hour calendar, a journal, or a strip with one step at a time.
-- Every journey broken into legs, with a start and end map and a button for directions in your map app.
+- An overview map with every stop, for the whole stay or one day. Tap a pin to jump to that stop.
+- Every journey broken into legs, with a picture of the real route on a real map and a button for live directions in your map app.
 - Clocks for home, and when it is a good time to call someone there.
 - What is booked, what is still to book, and what is optional.
 - Sleep against a target you set, and what the bathroom is like.
 
-Home clocks, call times, the sleep target, photos and maps are all optional.
+Home clocks, call times, the sleep target and photos are optional.
 
 ## Prompts
 
@@ -29,7 +30,7 @@ Home clocks, call times, the sleep target, photos and maps are all optional.
 
 ## Use the kit
 
-You need an agent that can read this directory, search the web and run Python. In Claude, connect Claude Docs and artifacts for the full flow. Without them, the itinerary is a Markdown file and the planner is a folder you open in a browser.
+You need an agent that can read this directory, search the web, run Python and use a web browser. A browser built into the agent's app is best, such as the side panel in T3 Code: the agent takes the route pictures there while you keep using your own. In Claude, connect Claude Docs and artifacts for the full flow. Without them, the itinerary is a Markdown file and the planner is a folder you open in a browser.
 
 Give the agent one of these requests. Replace the example paths and details.
 
@@ -77,9 +78,10 @@ A new artifact is private until you share it. After that, anyone who can open th
 - `templates/itinerary.md`: outline for the doc.
 - `templates/planner/`: the page and a starter data file. The page is the same for every trip.
 - [trip-data.md](trip-data.md): every setting and field in the data file.
-- [map-screenshots.md](map-screenshots.md): optional, for using route screenshots from a map app.
-- `scripts/check_trip.py`: finds legs that do not add up, visits outside opening hours, overlaps, missing travel, short nights, missing files and private details.
-- `scripts/draw_maps.py`: draws the maps, with English or other Latin-script names where the map data has them.
+- [map-screenshots.md](map-screenshots.md): how the agent takes the route pictures, and which browser and map to use.
+- `scripts/check_trip.py`: finds legs that do not add up, visits outside opening hours, overlaps, missing travel, short nights, journeys that take longer than planned, missing pictures and private details.
+- `scripts/draw_maps.py`: draws the overview maps, with English or other Latin-script names where the map data has them.
+- `scripts/route_shots.py`: lists the journeys with links to their directions, and files each route picture.
 - `scripts/fetch_photos.py`: finds freely licensed photos and records their credits.
 - `scripts/test_kit.py`: tests the scripts with the example, offline.
 - `examples/`: the invented Kyoto trip.
@@ -99,8 +101,9 @@ The checker tests the plan against the data in the file. It cannot tell whether 
 
 ## Maps and photos
 
-- **Maps** are drawn from [OpenFreeMap](https://openfreemap.org/) data, which is free and needs no account. Its [terms](https://openfreemap.org/tos/) allow downloads of up to 3,000 tiles and 50 MB at a time. The script stops at 1,000 tiles, keeps them for reuse, and names itself in each request. The four-day example needed 35. For another server with OpenMapTiles data, use `--source` and `--credit`. Keep the credit on the maps. Do not point the script at `tile.openstreetmap.org`: its policy does not allow fetching maps ahead of time.
+- **Overview maps** are drawn from [OpenFreeMap](https://openfreemap.org/) data, which is free and needs no account. Its [terms](https://openfreemap.org/tos/) allow downloads of up to 3,000 tiles and 50 MB at a time. The script stops at 1,000 tiles, keeps them for reuse, and names itself in each request. The four-day example needed 10. For another server with OpenMapTiles data, use `--source` and `--credit`. Keep the credit on the maps. Do not point the script at `tile.openstreetmap.org`: its policy does not allow fetching maps ahead of time.
+- **Route pictures** are screenshots of a map service, taken one at a time in a browser. Google Maps is a good choice for a planner you keep private, but its terms limit republishing its maps. The example here is public, so its pictures come from [Transitous](https://transitous.org/) and [openstreetmap.org](https://www.openstreetmap.org/), which use open data. See [Choose the map](map-screenshots.md#choose-the-map).
 - **Coordinates.** The kit does not look up addresses for you. If your agent uses OpenStreetMap's Nominatim search, it must follow the [Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/): at most one request a second, results kept, and no personal data.
 - **Photos** come from Wikimedia Commons. The script accepts only public domain, CC0, CC BY and CC BY-SA files, and the page shows each credit.
 
-Example maps: © [OpenMapTiles](https://openmaptiles.org/) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), from data available under the Open Database License. Example photos keep their own licences, listed in [examples/kyoto/media.js](examples/kyoto/media.js) and under each photo on the page. They have been resized. The preview image above shows two of them: the gates by Basile Morin and the market stall by Hyppolyte de Saint-Rambert, both CC BY-SA 4.0.
+Example overview maps: © [OpenMapTiles](https://openmaptiles.org/) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), from data available under the Open Database License. Example route pictures: © OpenStreetMap contributors, with [timetable sources](https://transitous.org/sources/) listed by Transitous. Example photos keep their own licences, listed in [examples/kyoto/media.js](examples/kyoto/media.js) and under each photo on the page. They have been resized. The preview image above shows two of them: the gates by Basile Morin and the market stall by Hyppolyte de Saint-Rambert, both CC BY-SA 4.0.

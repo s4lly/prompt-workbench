@@ -61,19 +61,21 @@ img{max-width:100%}
 .bm{position:relative;overflow:hidden;border-radius:8px;background:var(--panel)}
 .bm.plain{background:repeating-linear-gradient(0deg,var(--hair) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,var(--hair) 0 1px,transparent 1px 40px),var(--panel)}
 .bm>img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bm svg{position:absolute;inset:0;width:100%;height:100%}
-.bm polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .pin{position:absolute;transform:translate(-50%,-50%);min-width:26px;height:26px;padding:0 5px;border-radius:13px;border:2px solid #fff;background:#16171a;color:#fff;font:700 13px/22px Archivo;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
 button.pin:hover,button.pin:focus-visible{z-index:3;outline:3px solid var(--accent)}
-.pin.dot{min-width:12px;width:12px;height:12px;padding:0;border-width:2px}
-.pin.end{background:var(--accent)}
 .mcred{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.86);color:#222;font-size:11px;line-height:1.3;padding:2px 6px;border-radius:6px 0 0}
 .pins{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
 .pins button{border:0;background:none;padding:4px 0;min-height:32px;text-align:left}
 .pins button:hover{text-decoration:underline}
 .pins b{font-family:Archivo;color:var(--acc);margin-right:4px}
-.rmap{border-radius:8px;overflow:hidden;background:var(--panel);margin-bottom:8px}
+.rmap{display:block;width:100%;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--panel);margin-bottom:8px;cursor:zoom-in}
+.rmap:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .rmap>img{display:block;width:100%;height:auto}
+.rmap.none{padding:14px 16px;color:var(--mute);font-size:14px;cursor:auto}
+#big{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#101114;overflow:auto;overscroll-behavior:contain}
+#big::backdrop{background:#101114}
+#big img{display:block;margin:auto;width:max(100%,900px);max-width:1200px;height:auto;cursor:zoom-out}
+#big button{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fff;color:#16171a;font:700 15px/44px Archivo;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 .svc{font-size:13px;color:var(--mute);margin:6px 0 14px}
 /* sticky switcher */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:2px solid var(--rule);padding-block:10px}
@@ -325,27 +327,33 @@ const routeLink=t=>{const[a,b]=ends(t).map(k=>P[k]);return a?.ll&&b?.ll?`<a clas
 const MX=lon=>(lon+180)/360,MY=lat=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2};
 const unY=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
 function fit(ids,ratio=1.5){const xs=ids.map(k=>MX(P[k].ll[1])),ys=ids.map(k=>MY(P[k].ll[0]));let x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2,h=Math.max(Math.max(...ys)-Math.min(...ys),(Math.max(...xs)-Math.min(...xs))/ratio,4e-6)*1.35,w=h*ratio;return{w:900,h:600,bounds:[unY(y+h/2),(x-w/2)*360-180,unY(y-h/2),(x+w/2)*360-180]}}
-function drawMap(key,ids,{route=null,label=''}={}){
+function drawMap(key,ids,label){
   ids=ids.filter(k=>P[k]?.ll);if(!ids.length)return '';
   const m=MAPS[key]?.bounds?MAPS[key]:fit(ids),[s,w,n,e]=m.bounds;
   const X=k=>((MX(P[k].ll[1])-MX(w))/(MX(e)-MX(w))*100).toFixed(2),Y=k=>((MY(P[k].ll[0])-MY(n))/(MY(s)-MY(n))*100).toFixed(2);
-  const line=route?`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${['#fff',C.accent||'#1f5f8b'].map((c,i)=>`<polyline points="${ids.map(k=>X(k)+','+Y(k)).join(' ')}" stroke="${esc(c)}" stroke-width="${i?4:8}" ${i?'stroke-dasharray="1 8"':'stroke-opacity=".8"'} vector-effect="non-scaling-stroke"/>`).join('')}</svg>`:'';
-  const pins=ids.map((k,i)=>{const pos=`left:${X(k)}%;top:${Y(k)}%`,nme=esc(P[k].name);
-    if(!route)return `<button class="pin" style="${pos}" data-p="${esc(k)}" title="${nme}" aria-label="${i+1}, ${nme}">${i+1}</button>`;
-    return i===0||i===ids.length-1?`<span class="pin ${i?'end':''}" style="${pos}" title="${nme}">${i?'B':'A'}</span>`:`<span class="pin dot" style="${pos}" title="${nme}"></span>`}).join('');
-  return `<div class="bm ${m.src?'':'plain'}" style="aspect-ratio:${+m.w}/${+m.h}" role="group" aria-label="${esc(label)}">${m.src?`<img src="${esc(m.src)}" alt="" loading="lazy">`:''}${line}${pins}${m.src?`<span class="mcred">${esc(m.credit||'© OpenStreetMap contributors')}</span>`:''}</div>`;
+  const pins=ids.map((k,i)=>{const nme=esc(P[k].name);return `<button class="pin" style="left:${X(k)}%;top:${Y(k)}%" data-p="${esc(k)}" title="${nme}" aria-label="${i+1}, ${nme}">${i+1}</button>`}).join('');
+  return `<div class="bm ${m.src?'':'plain'}" style="aspect-ratio:${+m.w}/${+m.h}" role="group" aria-label="${esc(label)}">${m.src?`<img src="${esc(m.src)}" alt="" loading="lazy">`:''}${pins}${m.src?`<span class="mcred">${esc(m.credit||'© OpenStreetMap contributors')}</span>`:''}</div>`;
 }
-const legStops=t=>t.legs.reduce((a,l)=>{if(a[a.length-1]!==l.to)a.push(l.to);return a},[t.legs[0].from]);
+
+/* ---------- route pictures: screenshots of a real map, filed in media.js under the journey they show ---------- */
+const routeKey=t=>{const[a,b]=ends(t);return t.map||'route:'+a+'>'+b};
 function routeMap(t){
-  const shot=MAPS[t.map],[a,b]=ends(t),name=P[a].name+' to '+P[b].name;
-  if(shot?.src&&!shot.bounds)return `<div class="rmap"><img src="${esc(shot.src)}" alt="Map of the route from ${esc(name)}" loading="lazy"></div>`;
-  return a===b?'':drawMap('leg:'+[a,b].sort().join('>'),legStops(t),{route:t,label:'Map from '+name});
+  const[a,b]=ends(t),m=MAPS[routeKey(t)],name=esc(P[a].name+' to '+P[b].name);
+  if(m?.src)return `<button class="rmap" data-big title="Enlarge the map"><img src="${esc(m.src)}" width="${+m.w||4}" height="${+m.h||3}" alt="Map of the route from ${name}" loading="lazy"></button>`;
+  return a===b?'':'<div class="rmap none">No picture of this route yet. The directions button opens it in your map app.</div>';
 }
 function mapNote(t,slot){
-  const m=MAPS[t.map];if(!m||m.bounds)return ends(t)[0]===ends(t)[1]?'':'<div class="svc">A is the start and B is the end. The dotted line joins the stops; it is not the route.</div>';
+  const m=MAPS[routeKey(t)];if(!m?.src)return '';
   const n=x=>+(new RegExp('(\\d+)\\s*'+x).exec(m.duration||'')||[0,0])[1],shown=n('h')*60+n('min'),bits=[m.duration,m.distance,m.lines].filter(Boolean);
-  return `<div class="svc">${esc(m.service||'Map app')}${bits.length?': '+esc(bits.join(' · ')):''}${m.checked?' · checked '+esc(m.checked):''}${shown>slot+4?` <b class="short">· ${shown-slot} min longer than this slot</b>`:''}</div>`;
+  return `<div class="svc">${esc(m.service||'Map app')}${bits.length?': '+esc(bits.join(' · ')):''}${m.checked?' · checked '+esc(m.checked):''}${m.credit?' · '+esc(m.credit):''}${shown>slot+4?` <b class="short">· ${shown-slot} min longer than this slot</b>`:''}</div>`;
 }
+function enlarge(img){
+  const box=document.createElement('dialog');box.id='big';box.setAttribute('aria-label',img.alt);
+  box.innerHTML=`<img src="${esc(img.getAttribute('src'))}" alt="${esc(img.alt)}"><button autofocus>Close</button>`;
+  document.body.append(box);box.onclick=()=>box.close();box.onclose=()=>box.remove();box.showModal();
+  const pic=box.querySelector('img'),middle=()=>{box.scrollLeft=(box.scrollWidth-box.clientWidth)/2};middle();pic.onload=middle;
+}
+addEventListener('click',e=>{const b=e.target.closest?.('[data-big]');if(b)enlarge(b.querySelector('img'))});
 
 /* ---------- a day's items: its own, plus anything from the night before that runs past midnight ---------- */
 function dayItems(di){
@@ -479,18 +487,18 @@ function stepTo(d){
   const list=dayItems(S.d);S.sel=Math.min(list.length-1,Math.max(0,S.sel+d));
   const x=list[S.sel];if(!x)return;const it=x.it,p=it.place&&P[it.place];
   view.querySelectorAll('.sg').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.sel));
-  $('cm').innerHTML=it.legs?routeMap(it):it.kind==='sleep'?`<div class="nightcard"><b>${dur(itemSpan(dayAt(x.di),it))}</b><span>${fmt(x.s)} → ${fmt(x.e)} · ${esc(p?.name||it.title)}</span></div>`:photos(p)||(p?.far?'':drawMap('day:'+D[S.d].date,dayPlaces(S.d),{label:'Map of the day'}));
+  $('cm').innerHTML=it.legs?routeMap(it):it.kind==='sleep'?`<div class="nightcard"><b>${dur(itemSpan(dayAt(x.di),it))}</b><span>${fmt(x.s)} → ${fmt(x.e)} · ${esc(p?.name||it.title)}</span></div>`:photos(p)||(p?.far?'':drawMap('day:'+D[S.d].date,dayPlaces(S.d),'Map of the day'));
   bindPins($('cm'));
   $('cd').innerHTML=detail(x.di,x.i,{noMedia:true});$('cc').textContent=`Step ${S.sel+1} of ${list.length}`;
 }
-addEventListener('keydown',e=>{if(S.l!=='strip'||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight')stepTo(1);if(e.key==='ArrowLeft')stepTo(-1)});
+addEventListener('keydown',e=>{if(S.l!=='strip'||$('big')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight')stepTo(1);if(e.key==='ArrowLeft')stepTo(-1)});
 
 /* ---------- overview map ---------- */
 let OV='stay';
 function overview(k){
   OV=k;const ids=k==='stay'?[...new Set(D.flatMap((_,i)=>dayPlaces(i)))]:dayPlaces(+k);
   $('ovtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===String(k)));
-  $('ovmap').innerHTML=drawMap(k==='stay'?'stay':'day:'+D[k].date,ids,{label:'Map with every stop pinned'})+`<ul class="pins">${ids.map((p,i)=>`<li><button data-p="${esc(p)}"><b>${i+1}</b>${esc(P[p].name)}</button></li>`).join('')}</ul>`;
+  $('ovmap').innerHTML=drawMap(k==='stay'?'stay':'day:'+D[k].date,ids,'Map with every stop pinned')+`<ul class="pins">${ids.map((p,i)=>`<li><button data-p="${esc(p)}"><b>${i+1}</b>${esc(P[p].name)}</button></li>`).join('')}</ul>`;
   bindPins($('ovmap'));
 }
 function bindPins(box){box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{

@@ -19,7 +19,10 @@ Follow [prompt-itinerary-doc.md](prompt-itinerary-doc.md). Change each fact ever
 
 1. Edit `data.js` to match the doc. Leave `index.html` alone unless the kit's template has a newer version.
 2. Follow each change through the day. When a time moves, recheck the journeys on both sides, the meals, the opening hours, and that night's sleep. When a stop is dropped, remove its journeys and join up the gap.
-3. Run `draw_maps.py` if places or journeys changed. It redraws only those maps. If a place was removed, run `fetch_photos.py tidy PLANNER_FOLDER` to drop its photos.
+3. Bring the pictures up to date:
+   - If places changed, run `draw_maps.py`. It redraws only the overview maps that need it.
+   - If journeys changed, run `route_shots.py PLANNER_FOLDER tidy`, then `list`, and take the missing pictures as [map-screenshots.md](map-screenshots.md) says. If a journey keeps its start and end but goes another way or at a very different hour, take its picture again.
+   - If a place was removed, run `fetch_photos.py tidy PLANNER_FOLDER` to drop its photos.
 4. Run `check_trip.py` until there are no errors.
 5. Look at every day you changed, in a browser, at desktop and phone width.
 

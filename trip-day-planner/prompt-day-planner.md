@@ -2,7 +2,7 @@
 
 Turn a finished itinerary doc into a day planner: a page the traveller opens on their phone to see where they need to be, how to get there and what is nearby. It shows each day as a 24-hour calendar, a journal, or a strip with maps.
 
-The page is the same for every trip. You copy it, write one data file, and run the scripts. Read [trip-data.md](trip-data.md) before writing data.
+The page is the same for every trip. You copy it, write one data file, run the scripts, and take a picture of each route in a browser. Read [trip-data.md](trip-data.md) before writing data.
 
 ## Before you start
 
@@ -16,14 +16,21 @@ The page is the same for every trip. You copy it, write one data file, and run t
 2. Write `data.js` following [trip-data.md](trip-data.md). Take the settings from **How we travel**.
 3. Find coordinates for every place. A place's Wikipedia or Wikidata page usually has them, and most map apps show them for a dropped pin. Set `approx` when a point is only near the right spot. Do not send a home address to a lookup service.
 4. Work out each journey leg by leg from a map app or timetable. Give each leg its minutes. They must add up to the slot, including walking to the platform and waiting.
-5. Draw the maps:
+5. Draw the overview maps, which show every stop with a numbered pin:
 
    ```sh
    .venv/bin/python scripts/draw_maps.py PLANNER_FOLDER
    ```
 
-   Look at a few of the finished maps. Place names appear in English or another Latin spelling where the map data has one. To use screenshots from a map app for some journeys, see [map-screenshots.md](map-screenshots.md).
-6. Add photos where they help the traveller recognise a place or a dish. Two per place is plenty.
+   Look at the finished maps. A pin in the wrong place means a wrong coordinate.
+6. Take a picture of the route for every journey, following [map-screenshots.md](map-screenshots.md). Open the directions in your built-in browser, so you do not take over the traveller's own. The picture must be a real map with the real streets and lines. Never draw the route yourself or join the stops with straight lines.
+
+   ```sh
+   .venv/bin/python scripts/route_shots.py PLANNER_FOLDER list
+   ```
+
+   Where the map disagrees with the plan, fix the plan: the doc first, then `data.js`.
+7. Add photos where they help the traveller recognise a place or a dish. Two per place is plenty.
 
    ```sh
    .venv/bin/python scripts/fetch_photos.py search "Nijo Castle Ninomaru palace"
@@ -31,13 +38,13 @@ The page is the same for every trip. You copy it, write one data file, and run t
    ```
 
    Open each photo and look at it before adding it. If it shows a typical dish, not that restaurant's own, say so in the place's `notes`.
-7. Run the checker until it reports no errors. Fix each warning, or be able to say why it is right.
+8. Run the checker until it reports no errors. Fix each warning, or be able to say why it is right.
 
    ```sh
    .venv/bin/python scripts/check_trip.py PLANNER_FOLDER
    ```
 
-A quick first version without photos and maps is useful. The page then shows pins on a plain grid.
+It is fine to show the traveller an early version without pictures. Tell them what is missing. The planner is not finished until every journey has its route picture.
 
 ## What goes on the page
 
@@ -50,15 +57,16 @@ A quick first version without photos and maps is useful. The page then shows pin
 Open `index.html` in a browser and go through every day in all three views, at desktop width and at about 390 pixels wide. Check light and dark. Look for:
 
 - Times on the calendar that match the doc's day plan.
-- A map for every journey, with pins in the right places.
+- A route picture on every journey, with the right start, end and line. Open one large.
+- Overview maps with every pin in the right place.
 - Titles that make sense on short blocks.
 - Map links that open the right place. Try one stop and one journey.
 
-If you cannot open a browser, say so and ask the traveller to look.
+Use the same browser as for the route pictures. If you have none, ask the traveller to go through this list, and say in your report that you have not seen the page.
 
 ## Publish
 
-Publish the folder as a Claude artifact with your artifact tool: `index.html`, `data.js`, `media.js`, `img/` and `maps/`. Read that tool's guide first. New artifacts start private, so tell the traveller how to share it if they want to. Without an artifact tool, the folder also works opened from disk or on any static web host.
+Publish the folder as a Claude artifact with your artifact tool: `index.html`, `data.js`, `media.js`, `img/`, `maps/` and `shots/`. Read that tool's guide first. New artifacts start private, so tell the traveller how to share it if they want to. If it will be public, check [which map the pictures come from](map-screenshots.md#choose-the-map) first. Without an artifact tool, the folder also works opened from disk or on any static web host.
 
 Record the address and the published version in `planner.md` beside the files, with the doc's address. Do not put `planner.md` in the artifact. The update prompt uses it.
 

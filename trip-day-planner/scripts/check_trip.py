@@ -10,7 +10,7 @@ from datetime import date as Date, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from trip import TripError, clock, elapsed, ends, load_media, load_trip, metres, minutes, needed_maps
+from trip import TripError, clock, elapsed, ends, load_media, load_trip, metres, minutes, needed_maps, needed_routes, routes, shown_minutes
 
 TEMPLATE = Path(__file__).resolve().parent.parent/'templates'/'planner'/'index.html'
 KINDS = {'food', 'visit', 'stay', 'airport', 'flight', 'train', 'travel', 'free', 'away', 'sleep'}
@@ -216,8 +216,8 @@ def check_route(report, where, route, trip, date, zone):
         a, b = places[leg['from']].get('ll'), places[leg['to']].get('ll')
         if leg['mode'] == 'walk' and a and b and metres(a, b) > leg['min']*100:
             report.warn(where, f"{leg['min']} min is fast for a walk of at least {metres(a, b)/1000:.1f} km")
-    if route.get('map') and route['map'] not in (trip.get('maps') or {}):
-        report.error(where, f"map {route['map']} is not in maps")
+    if route.get('map') and not route['map'].startswith('route:') and route['map'] not in (trip.get('maps') or {}):
+        report.error(where, f"map {route['map']!r} must start with 'route:'")
     return True
 
 
@@ -379,6 +379,19 @@ def check_media(report, folder, trip, media):
     if missing:
         report.warn('maps', f'{len(missing)} not drawn, so the page shows pins on a plain grid ({", ".join(missing[:4])}'
                     f'{", …" if len(missing) > 4 else ""}); run draw_maps.py')
+    journeys = needed_routes(trip)
+    missing = [key for key in journeys if not maps.get(key, {}).get('src')]
+    if missing:
+        report.warn('directions', f'{len(missing)} of {len(journeys)} journeys have no picture ({", ".join(missing[:4])}'
+                    f'{", …" if len(missing) > 4 else ""}); see map-screenshots.md')
+    for key in sorted(k for k in media['maps'] if k.startswith('route:') and k not in journeys):
+        report.warn(f'map {key}', 'is not used by any journey; run route_shots.py tidy')
+    for day, route in routes(trip):
+        first, last = ends(route)
+        shown = shown_minutes(maps.get(route.get('map') or f'route:{first}>{last}', {}).get('duration'))
+        slot = elapsed(day['date'], minutes(route['start']), minutes(route['end']), trip['planner']['zone'])
+        if shown > slot+4:
+            report.warn(f"{day['date']} {route['start']} {route['title']}", f'the map says {shown} min but the slot is {slot} min')
 
 
 def check_private(report, value, where='data.js'):

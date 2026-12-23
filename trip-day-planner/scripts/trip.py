@@ -110,7 +110,7 @@ def day_places(trip, index):
 
 
 def needed_maps(trip):
-    """Map key -> place ids it must show. Matches the keys the page looks up."""
+    """Overview map key -> place ids it must show. Matches the keys the page looks up."""
     maps = {}
     days = [day_places(trip, i) for i in range(len(trip['days']))]
     stay = list(dict.fromkeys(k for day in days for k in day))
@@ -119,12 +119,29 @@ def needed_maps(trip):
     for day, keys in zip(trip['days'], days):
         if keys:
             maps['day:'+day['date']] = keys
-    supplied = trip.get('maps') or {}
-    for _, route in routes(trip):
-        first, last = ends(route)
-        stops = [first] + [leg['to'] for leg in route['legs']]
-        stops = [k for k in dict.fromkeys(stops) if trip['places'].get(k, {}).get('ll')]
-        if first != last and len(stops) > 1 and route.get('map') not in supplied:
-            key = 'leg:' + '>'.join(sorted((first, last)))  # there and back share a map
-            maps[key] = sorted(set(maps.get(key, []) + stops))
     return maps
+
+
+def travel_mode(legs):
+    """What to ask a map app for. Matches travelMode() in the page."""
+    modes = {leg['mode'] for leg in legs}
+    if modes & {'metro', 'train', 'bus', 'tram', 'ferry', 'cable'}:
+        return 'transit'
+    return 'drive' if modes & {'taxi', 'car'} else 'bike' if 'bike' in modes else 'walk'
+
+
+def shown_minutes(text):
+    """Minutes in a map's "1 h 5 min". Matches mapNote() in the page."""
+    number = lambda unit: int((re.search(rf'(\d+)\s*{unit}', text or '') or [0, 0])[1])
+    return number('h')*60 + number('min')
+
+
+def needed_routes(trip):
+    """Picture key -> the first journey that uses it. Matches routeKey() in the page."""
+    found = {}
+    for day, route in routes(trip):
+        first, last = ends(route)
+        if first != last or route.get('map'):
+            key = route.get('map') or f'route:{first}>{last}'
+            found.setdefault(key, {'date': day['date'], 'start': route['start'], 'ends': (first, last), 'legs': route['legs']})
+    return found

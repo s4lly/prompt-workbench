@@ -89,8 +89,8 @@ The flight leaves at 17:55 local time (04:55 in Toronto). Be at the airport by 1
 | 15:20–17:10 | Kansai Airport | | Off the plane 20 min, immigration 45, bags and customs 25, ticket and platform 20 |
 | 17:10–18:35 | Haruka to Kyoto Station | | Example time, to check |
 | 18:50–19:20 | Check in at Kamo Guesthouse | 15 min walk with bags | |
-| 19:30–20:30 | Dinner at Kyoto Ramen Koji | 10 min walk | |
-| 22:30 | Bed | 10 min walk back | Up at 06:30 |
+| 19:35–20:35 | Dinner at Kyoto Ramen Koji | 15 min walk | |
+| 22:30 | Bed | 15 min walk back | Up at 06:30 |
 
 #### Fri 9 Apr: red gates, market and castle
 
@@ -100,9 +100,9 @@ The flight leaves at 17:55 local time (04:55 in Toronto). Be at the airport by 1
 | 10:20–12:10 | Nishiki Market, brunch | Keihan train to Gion-Shijo, then walk; 30 min, about ¥220 (estimate) | Eat at the stalls, not while walking |
 | 12:40–14:40 | Nijo Castle | Subway, one change; 30 min, about ¥220 | |
 | 15:10–17:00 | Rest at the guesthouse | Subway to Gojo; 30 min | Good time to call Lisbon after 16:00 |
-| 17:30–19:30 | Dinner in Pontocho | Subway and walk; 30 min | Book a table for a Friday |
-| 19:42–20:25 | Yasaka Shrine and Maruyama Park | 12 min walk | Optional. If skipped, go straight back from Pontocho, 30 min |
-| 23:00 | Bed | 35 min back | Up at 06:30 |
+| 17:30–19:30 | Dinner in Pontocho | Subway, one change, then walk; 30 min, about ¥220 | Book a table for a Friday |
+| 19:42–20:25 | Yasaka Shrine and Maruyama Park | 12 min walk | Optional. If skipped, go straight back from Pontocho, 35 min |
+| 23:00 | Bed | Walk and subway, one change; 35 min back, about ¥220 | Up at 06:30 |
 
 #### Sat 10 Apr: Arashiyama, trains and a temple at dusk
 
@@ -112,10 +112,10 @@ The flight leaves at 17:55 local time (04:55 in Toronto). Be at the airport by 1
 | 08:50–10:20 | Tenryu-ji | 5 min walk | |
 | 10:30–11:30 | Coffee and soba by Togetsukyo Bridge | 10 min walk | |
 | 12:10–14:10 | Kyoto Railway Museum | JR Sagano Line to Umekoji-Kyotonishi; 40 min | Drop this if tired |
-| 14:35–16:00 | Rest at the guesthouse | 25 min walk | |
-| 16:30–18:00 | Kiyomizu-dera | Taxi and a short uphill walk; 30 min, about ¥1,500 (estimate) | Closes at 18:00 |
-| 18:20–19:50 | Dinner in Gion | 20 min walk down through Ninenzaka | |
-| 23:15 | Bed | Bus or taxi; 30 min | Up at 06:15 to pack: 7 h, 30 min short |
+| 14:40–16:00 | Rest at the guesthouse | 30 min walk | |
+| 16:30–18:00 | Kiyomizu-dera | Taxi to Gojozaka, then 10 min uphill on foot; 30 min, about ¥1,500 (estimate) | Closes at 18:00 |
+| 18:25–19:50 | Dinner in Gion | 25 min walk down through Ninenzaka | |
+| 23:15 | Bed | Walk and subway, one change; 35 min, about ¥220 | Up at 06:15 to pack: 7 h, 30 min short |
 
 #### Sun 11 Apr: train to Osaka
 
@@ -155,9 +155,9 @@ The flight leaves at 17:55 local time (04:55 in Toronto). Be at the airport by 1
 | Time | What | Getting there | Notes |
 | --- | --- | --- | --- |
 | 10:45–11:00 | Leave bags at Dojima Inn | 15 min walk from Osaka Station | Check-in from 15:00 |
-| 11:45–13:45 | Osaka Castle | Walk and JR Loop Line to Osakajokoen; 45 min, about ¥170 (estimate) | |
+| 11:45–13:45 | Osaka Castle | Walk and JR Loop Line to Osakajokoen; 45 min, about ¥180 | |
 | 14:30–17:00 | Check in and rest | 45 min back | |
-| 17:30–20:00 | Dotonbori and dinner | Subway Midosuji Line to Namba; 30 min, about ¥240 (estimate) | |
+| 17:30–20:00 | Dotonbori and dinner | Subway Midosuji Line to Namba; 30 min, about ¥190 | |
 | 23:00 | Bed | 30 min back | Up at 07:00 |
 
 #### Mon 12 Apr: fly home
@@ -206,4 +206,4 @@ Checked on 22 Dec 2026. Check opening hours and fares again in March 2027.
 - [Nishiki Market shops](https://www.kyoto-nishiki.or.jp/en/): official, without market-wide hours
 - [Osaka Castle](https://osaka-info.jp/en/spot/osaka-castle-main-keep/): city tourism site. The ¥1,200 price comes from travel guides
 
-Local train and taxi fares, and all walking times, are estimates.
+Routes and travel times were looked up for the same weekday and hour in January 2027, because the April timetables were not out yet. Local train and taxi fares are estimates.

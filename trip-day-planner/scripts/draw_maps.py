@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the plain base maps a planner needs. The page puts the pins on top.
+"""Draw the plain base maps for the overview at the top of a planner. The page puts the pins on top.
+
+Directions use screenshots of a real map instead: see route_shots.py.
 
 Map data comes from OpenFreeMap, which needs no account and allows downloads
 of up to 3,000 tiles and 50 MB at a time: https://openfreemap.org/tos/
@@ -21,8 +23,8 @@ STYLE = 1            # raise this when the drawing changes, so finished maps are
 SOURCE = 'https://tiles.openfreemap.org/planet'
 CREDIT = '© OpenMapTiles © OpenStreetMap contributors'
 TILE = 256
-SIZES = {'stay': (1080, 720), 'day': (1080, 720), 'leg': (660, 440)}
-PAD = {'stay': 1.25, 'day': 1.25, 'leg': 1.6}  # small maps need more room around their pins
+SIZE = (1080, 720)
+PAD = 1.25           # room around the outermost pins
 SMOOTH = 2           # draw this many times larger, then shrink, for smooth edges
 SHOWN = 1.7          # the page shows maps smaller than they are drawn, so lines and text start larger
 
@@ -282,18 +284,17 @@ def main():
             print(f'{key}: {", ".join(ids)}')
         return
     tiles, font, drawn, kept = Tiles(args.source, USER_AGENT, args.max_tiles), load_font(args.font), 0, 0
-    media['maps'] = {k: v for k, v in old.items() if k in wanted}
+    media['maps'] = {k: v for k, v in old.items() if k in wanted or 'bounds' not in v}  # route pictures have no bounds
     try:
         for key, ids in wanted.items():
-            kind = key.split(':')[0]
-            size, points = SIZES[kind], [trip['places'][k]['ll'] for k in ids]
-            zoom, left, top = frame(points, size, PAD[kind])
-            src = 'maps/' + key.replace(':', '-').replace('>', '-to-') + '.jpg'
-            record = {'src': src, 'w': size[0], 'h': size[1], 'bounds': bounds(zoom, left, top, size), 'credit': args.credit, 'style': STYLE}
+            points = [trip['places'][k]['ll'] for k in ids]
+            zoom, left, top = frame(points, SIZE, PAD)
+            src = f"maps/{key.replace(':', '-')}.jpg"
+            record = {'src': src, 'w': SIZE[0], 'h': SIZE[1], 'bounds': bounds(zoom, left, top, SIZE), 'credit': args.credit, 'style': STYLE}
             if old.get(key) == record and (args.planner/src).exists():
                 kept += 1
                 continue
-            image = Map(tiles, zoom, left, top, size, points, font).draw()
+            image = Map(tiles, zoom, left, top, SIZE, points, font).draw()
             (args.planner/'maps').mkdir(exist_ok=True)
             image.save(args.planner/src, quality=82, optimize=True, progressive=True)
             media['maps'][key] = record
