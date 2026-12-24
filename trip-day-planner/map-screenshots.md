@@ -8,11 +8,41 @@ The pictures also test the plan. A map often shows that a walk takes longer than
 
 ## Choose the browser
 
-1. **Use the browser built into your own app first**, such as the side panel in T3 Code (`preview_*` tools) or the browser pane in the Claude desktop app. It works beside the chat and leaves the traveller's own browser and screen alone. They can watch, and can take control of the same tab.
-2. **Open a private tab**, such as T3 Code's Incognito profile. Directions need no account, and a signed-out map cannot show the traveller's name, home or saved places.
-3. **If a page needs the traveller**, for example to pass a "not a robot" check, show them the tab. Say exactly what to do and where to stop, then wait. Look at the page again before you go on. Reject optional cookies yourself.
-4. **Change browser only for a reason:** you have no built-in one, it says it cannot open the page, the same step has failed twice, or the traveller asks. Say why. Then use another browser the traveller has agreed to. Do not close or reload tabs you did not open.
-5. **If you have no browser at all**, give the traveller the links from step 1 below and ask them to take the screenshots.
+The traveller wants to watch, so use a browser they can see. Never take the pictures in a hidden (headless) one.
+
+If they name a browser, use that. Otherwise use the first of these that you have. Go by your tools, not by the app you run in, and search for tools that load late before you decide one is missing. Not running in T3 Code is never a reason to stop.
+
+1. **T3 Code's side panel** (`preview_*` tools). It works beside the chat, and the traveller can take control of the same tab.
+2. **Another browser built into your app**, such as the browser pane in the Claude desktop app.
+3. **The traveller's own browser**, through an extension such as Claude in Chrome. Ask once before you start, unless they already asked for it. Work in a new tab, and do not close or reload tabs you did not open.
+4. **A browser window you open yourself**, driven with Playwright. See [Open a window yourself](#open-a-window-yourself). Ask before you install anything.
+
+If one cannot open the page, or the same step fails twice, say so and go on to the next.
+
+**If you have none of them**, help the traveller set up the third or fourth. If that fails, give them the links from step 1 of [Take them](#take-them), ask them to take the screenshots, and file those yourself. Either way, every journey gets its picture.
+
+### Signed in or signed out
+
+Start signed out, in a private tab such as T3 Code's Incognito profile. Directions need no account.
+
+If the traveller wants to be signed in, use their normal profile or their own browser. Show them the sign-in page and let them sign in. Never type their password. A signed-in map can show their name, home and saved places, so look for these in every picture. Crop them out, or take that picture signed out.
+
+### When a page needs the traveller
+
+For a "not a robot" check, for example, show them the tab. Say exactly what to do and where to stop, then wait. Look at the page again before you go on. Reject optional cookies yourself.
+
+### Open a window yourself
+
+Start Chrome or Playwright's Chromium in the background and leave it running:
+
+```sh
+"PATH_TO_BROWSER" --remote-debugging-port=9333 --user-data-dir="$PWD/.browser" \
+  --no-first-run --window-size=1300,740 about:blank
+```
+
+For each step, connect to it with Playwright's `connectOverCDP('http://127.0.0.1:9333')` (`connect_over_cdp` in Python). The window stays open in between, so the traveller can follow along or sign in. Google may refuse a sign-in here. If it does, use their own browser.
+
+`.browser` is a separate profile that remembers the sign-in. Run this from the kit's folder, never from the planner folder, which gets published. Close the window when you finish, because other programs on the computer can control it while it is open.
 
 ## Choose the map
 
@@ -43,7 +73,7 @@ Where Google Maps is weak, use the local map, such as Amap in mainland China. Fe
 2. Make the window about 1300 by 600 pixels, so the map beside the directions is about 800 by 600. Use double resolution if you can, or the names will be hard to read on a phone.
 3. Open a link and wait for the options. Choose the one that matches the plan. It is often not the first: look for the right line, and for an express over a local train.
 4. Open its details. Note the time, the distance or the lines, and check the direction of travel.
-5. Check that the start, the end and the whole route are on the map. If one is cut off, zoom out once.
+5. Check that the start, the end and the whole route are on the map. If one is cut off, zoom out once. Wait until the streets are drawn: they can appear several seconds after the route. A line on a blank background is not a picture of the route.
 6. Hide the directions panel and the map's buttons, but leave the map, its logo and its credit. See the notes below.
 7. Take the screenshot and **look at it before you file it**. Is it this journey, in this direction, by this line? Is every part loaded? Is there anything private in it?
 8. File it. `--crop` is the part to keep, in the screenshot's own pixels: left, top, width, height.
@@ -69,4 +99,4 @@ These worked in December 2026. The sites change, so check the result.
   ```
 
 - **Transitous.** Use light mode. Hide `.maplibregl-ctrl-top-left`, `.maplibregl-ctrl-top-right` and `.maplibregl-ctrl-bottom-left`.
-- **openstreetmap.org.** Hide `#map .leaflet-control:not(.leaflet-control-attribution)`. If the car route ends on a footpath, add the real drop-off point as a place, and walk from there.
+- **openstreetmap.org.** Hide `#map .leaflet-control:not(.leaflet-control-attribution)`. The site blocks added `<style>` tags, so add the rule from a script with `new CSSStyleSheet()` and `document.adoptedStyleSheets`. Check that both pins are there; the start pin is sometimes missing. If the car route ends on a footpath, add the real drop-off point as a place, and walk from there.

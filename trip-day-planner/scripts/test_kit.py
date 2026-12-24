@@ -170,12 +170,13 @@ class CheckerTests(Planner):
         self.trip['places']['nijo']['ll'] = [35.2, 135.7475]
         self.expect_warning('does not reach nijo; run draw_maps.py again')
 
-    def test_works_without_photos_or_maps(self):
+    def test_only_route_pictures_are_required(self):
         (self.folder/'media.js').unlink()
         for place in self.trip['places'].values():
             place.pop('photos', None)
         report = self.check()
-        self.assertEqual(report.errors, [])
+        self.assertEqual(len(report.errors), 1, report.errors)
+        self.assertIn('22 of 22 journeys have no picture', report.errors[0])
         self.assertTrue(any('pins on a plain grid' in w for w in report.warnings))
 
     def test_broken_json_names_the_line(self):
@@ -297,7 +298,7 @@ class RouteTests(Planner):
     def test_new_journey_needs_a_picture(self):
         self.assertIn('0 without a picture', self.run_shots('list'))
         self.item(1, 'To Pontocho')['map'] = 'route:to-dinner'
-        self.expect_warning('1 of 22 journeys have no picture (route:to-dinner)')
+        self.expect_error('1 of 22 journeys have no picture (route:to-dinner)')
         self.assertIn('route:to-dinner\n', self.run_shots('list'))
 
     def test_add_a_picture(self):

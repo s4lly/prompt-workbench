@@ -382,7 +382,7 @@ def check_media(report, folder, trip, media):
     journeys = needed_routes(trip)
     missing = [key for key in journeys if not maps.get(key, {}).get('src')]
     if missing:
-        report.warn('directions', f'{len(missing)} of {len(journeys)} journeys have no picture ({", ".join(missing[:4])}'
+        report.error('directions', f'{len(missing)} of {len(journeys)} journeys have no picture ({", ".join(missing[:4])}'
                     f'{", …" if len(missing) > 4 else ""}); see map-screenshots.md')
     for key in sorted(k for k in media['maps'] if k.startswith('route:') and k not in journeys):
         report.warn(f'map {key}', 'is not used by any journey; run route_shots.py tidy')

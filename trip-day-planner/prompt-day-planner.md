@@ -23,7 +23,7 @@ The page is the same for every trip. You copy it, write one data file, run the s
    ```
 
    Look at the finished maps. A pin in the wrong place means a wrong coordinate.
-6. Take a picture of the route for every journey, following [map-screenshots.md](map-screenshots.md). Open the directions in your built-in browser, so you do not take over the traveller's own. The picture must be a real map with the real streets and lines. Never draw the route yourself or join the stops with straight lines.
+6. Take a picture of the route for every journey, following [map-screenshots.md](map-screenshots.md). Use the first browser on its list that you have. It must be one the traveller can see. If you are not in T3 Code, go on to the next one instead of stopping. The picture must be a real map with the real streets and lines. Never draw the route yourself or join the stops with straight lines.
 
    ```sh
    .venv/bin/python scripts/route_shots.py PLANNER_FOLDER list
@@ -44,7 +44,7 @@ The page is the same for every trip. You copy it, write one data file, run the s
    .venv/bin/python scripts/check_trip.py PLANNER_FOLDER
    ```
 
-It is fine to show the traveller an early version without pictures. Tell them what is missing. The planner is not finished until every journey has its route picture.
+It is fine to show the traveller an early version without pictures. Tell them what is missing. The planner is not finished until every journey has its route picture, and the checker reports an error until then.
 
 ## What goes on the page
 

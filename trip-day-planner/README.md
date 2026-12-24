@@ -30,7 +30,7 @@ Home clocks, call times, the sleep target and photos are optional.
 
 ## Use the kit
 
-You need an agent that can read this directory, search the web, run Python and use a web browser. A browser built into the agent's app is best, such as the side panel in T3 Code: the agent takes the route pictures there while you keep using your own. In Claude, connect Claude Docs and artifacts for the full flow. Without them, the itinerary is a Markdown file and the planner is a folder you open in a browser.
+You need an agent that can read this directory, search the web, run Python and use a web browser. The kit works best in T3 Code, where the agent takes the route pictures in the side panel and you can watch. In other apps it uses their built-in browser, your own Chrome through an extension, or a window it opens on your screen. It starts signed out. To use your account, add "Use Google Maps signed in" to the request and sign in when it shows you the page. In Claude, connect Claude Docs and artifacts for the full flow. Without them, the itinerary is a Markdown file and the planner is a folder you open in a browser.
 
 Give the agent one of these requests. Replace the example paths and details.
 
